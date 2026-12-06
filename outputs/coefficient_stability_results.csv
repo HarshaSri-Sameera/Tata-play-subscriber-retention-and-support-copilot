@@ -1,0 +1,11 @@
+random_state,model,coefficient
+0,Linear Regression,-5.731494761514422
+0,Ridge Regression,13.259815780935432
+1,Linear Regression,-1.712163924398619
+1,Ridge Regression,15.553739622958513
+2,Linear Regression,-4.8385570093481745
+2,Ridge Regression,13.581189317537183
+3,Linear Regression,-7.736449235337192
+3,Ridge Regression,13.023673462044146
+4,Linear Regression,-4.733468527152958
+4,Ridge Regression,13.78605450139018

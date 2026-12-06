@@ -1,0 +1,3 @@
+model,mean_coefficient,coefficient_std
+Linear Regression,-4.950426691550273,1.9451437152262963
+Ridge Regression,13.84089453697309,0.8955216720008168
