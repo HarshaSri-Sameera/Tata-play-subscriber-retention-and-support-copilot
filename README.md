@@ -96,6 +96,50 @@ Follow these commands in order from the repository root. The commands below use 
 
 `python src/build_retention_priority.py`
 
+## 24. Run the client behaviour demonstrations from the repository root
+
+`python src/test_llm_client.py`
+
+## 25. Run the ticket classification pipeline:
+
+`python src/classify_tickets.py`
+
+## 26. Verify the saved classification results: The classification output is saved to outputs/ticket_classification.csv.
+
+```
+python -c "import pandas as pd; d=pd.read_csv('outputs/ticket_classification.csv'); print(d.shape); print(d.head())"
+```
+
+## 27. Testing structured ticket records with Pydantic validation and retries
+
+`python src/test_ticket_schema.py`
+
+## 28. Extract structured ticket records with Pydantic validation and retries
+
+`python src/extract_tickets.py`
+
+## 29. Evaluate policy retrieval and RAG performance
+
+`python src/chunk_policies.py`
+
+## 30. Build the policy index and evaluate retrieval and RAG performance
+
+`python src/build_policy_index.py`
+
+## 31. Evaluate policy retrieval and RAG performance
+
+`python src/evaluate_policy_retrieval.py`
+
+## 32. Evaluate policy retrieval and RAG performance
+
+`python src/evaluate_policy_rag.py`
+
+## 33. Evaluate chunk sizes for policy retrieval and RAG performance
+
+`python src/evaluate_chunk_sizes.py`
+
+---
+
 # Part A: Data Foundation
 
 ### Task 1: Set up and generate
@@ -393,7 +437,9 @@ All four SQL queries executed successfully against `data/tataplay.db`. The resul
 
 No missing values were imputed to this part. so that imputation happens strictly inside the modelling pipeline part after the train/validation/test split, preventing data leakage from validation or test rows into training statistics. Keeping missing values un-imputed in data/clean/\*.csv and data/tataplay.db also preserves genuine absences (such as subscribers with no successful recharges) for explicit handling in SQL queries and downstream models.
 
-# Part B: Churn Prediction You Can Trust
+---
+
+# Part B: Churn Prediction
 
 ### Task 1: Frame the problem
 
@@ -759,7 +805,9 @@ All seven tasks in Part B were completed, including problem framing, feature eng
 
 The selected Random Forest model achieved a test business cost of INR 54,900, recall of 0.718 and F1 score of 0.607, satisfying all three assignment performance requirements.
 
-# Part C: Segments, Spend Model and Revenue at Risk
+---
+
+# Part C: Segments and Revenue
 
 ### Task 1: Cluster with K-means
 
@@ -1102,3 +1150,159 @@ The result exceeds the assignment requirement of identifying at least 9 actually
 The priority list is generated from the Part B test set, whose actual churn outcomes are already known. Therefore, this exercise demonstrates the retention-prioritization methodology and is not a forward-looking evaluation on unseen future subscribers.
 
 **Status:** Completed successfully. The top 15 retention priorities contain 12 subscribers who actually churned.
+
+---
+
+# Part D: Support Copilot
+
+### Task 1: Reliable LLM Client
+
+Implemented a reusable LLM client in `src/llm_client.py` supporting both mock and live API modes.
+
+**Implementation details**
+
+- Configured the OpenRouter-compatible chat completions request with the model `openai/gpt-4o-mini`.
+- Added support for mock mode using the supplied `mock_llm.py`.
+- Added live mode using the `LLM_MODE=live` environment variable and `OPENROUTER_API_KEY` environment variable.
+- Implemented exponential backoff for HTTP 429 rate-limit responses, allowing a maximum of three retries.
+- HTTP errors such as 400, 401, and 404 are reported without retrying.
+- Added handling for `finish_reason="length"` to identify responses truncated by the token limit.
+- Conversation history is passed explicitly through the messages parameter, demonstrating that the model does not retain conversation memory independently.
+
+**Behaviour verification**
+
+Executed `python src/test_llm_client.py` to verify the client behaviour.
+
+| Demonstration                        | Observed result                       |
+| ------------------------------------ | ------------------------------------- |
+| Missing Authorization header         | HTTP 401                              |
+| Incorrect API URL                    | HTTP 404                              |
+| Maximum token limit                  | `finish_reason="length"`              |
+| Request without conversation history | Model does not know the user's name   |
+| Request with conversation history    | Model correctly recalls the name Asha |
+| Logical requests completed           | 30                                    |
+| Rate-limited responses recovered     | 3                                     |
+| Total calls to `mock_llm.post`       | 33                                    |
+
+**Result:** All four demonstrations passed. The client successfully recovered from all three simulated rate-limit responses while completing 30 logical requests.
+
+### Task 2: Prompt Design and Few-Shot Classification
+
+Implemented a ticket classification pipeline using LangChain's `ChatPromptTemplate` and `StrOutputParser`, integrated with the reusable LLM client from Task 1.
+
+**Dataset**
+
+- Total support tickets: 150
+- Readable tickets used for classification: 146
+- Unreadable tickets excluded: 4
+- Few-shot labelled examples: 13
+- Classification labels: `billing`, `signal`, `plan_change`, `cancellation`
+
+**Prompt strategies**
+
+Three system prompts were evaluated:
+
+1. **Weak prompt:** A minimal instruction asking the model to classify the ticket.
+2. **Strong zero-shot prompt:** Defines the classification role, task, four permitted categories, and requires the response to contain only the label.
+3. **Few-shot prompt:** Extends the strong prompt with 13 labelled examples using the required `Ticket:` and `Label:` format.
+
+**Classification results**
+
+| Prompt strategy  | Valid labels | Correct predictions | Accuracy |
+| ---------------- | -----------: | ------------------: | -------: |
+| Weak             |        0/146 |                   0 |    0.00% |
+| Strong zero-shot |      146/146 |                 123 |   84.25% |
+| Few-shot         |      146/146 |                 142 |   97.26% |
+
+Few-shot prompting improved classification accuracy by 13.01 percentage points compared with strong zero-shot prompting.
+
+**Few-shot misclassification analysis**
+
+Four tickets were misclassified:
+
+| Ticket ID | Actual category | Predicted category | Main ambiguity                                               |
+| --------- | --------------- | ------------------ | ------------------------------------------------------------ |
+| T0041     | `plan_change`   | `billing`          | Successful recharge followed by a plan upgrade               |
+| T0094     | `cancellation`  | `signal`           | Cancellation requested because of picture freezing           |
+| T0110     | `signal`        | `cancellation`     | Explicitly rejects cancellation but reports no signal        |
+| T0136     | `signal`        | `cancellation`     | Negated cancellation intent combined with a signal complaint |
+
+**Proposed improvement**
+
+The classification prompt can be improved by instructing the model to identify the customer's primary intent rather than relying on individual keywords, while explicitly handling negation and secondary issues. Additional few-shot examples covering mixed intents, such as cancellation due to signal problems and plan upgrades following successful recharges, would help reduce these misclassifications.
+
+**When chain-of-thought prompting is useful**
+
+Chain-of-thought prompting can be useful for complex tasks that require multiple reasoning steps, such as troubleshooting technical issues or evaluating several conditions before making a decision. For this ticket classification task, a clear instruction and representative few-shot examples are generally sufficient, so additional reasoning tokens may increase cost without providing enough benefit.
+
+**Output**
+
+- `outputs/ticket_classification.csv` — contains 146 rows with `ticket_id`, `true_category`, `weak`, `zero_shot`, and `few_shot` predictions.
+
+**Result:** All three prompt strategies were evaluated successfully, and the classification metrics matched the reference results.
+
+### Task 3: Structured Ticket Extraction
+
+Implemented structured ticket extraction using Pydantic and LangChain's `PydanticOutputParser`.
+
+- Defined a `TicketRecord` schema with optional subscriber ID, restricted ticket categories, urgency constrained to 1–5, and a boolean refund indicator.
+- Demonstrated automatic conversion of string urgency values to integers and validation failures for out-of-range urgency and invalid categories.
+- Processed all 150 support tickets in their original order.
+- Implemented up to two retries after the initial extraction attempt. Retry messages preserve the original ticket and include the failed response and validation feedback.
+- Tickets that remain invalid after three total attempts are marked `manual_review`.
+- Saved the structured results as JSON Lines in `outputs/ticket_extractions.jsonl`.
+
+**Results:**
+
+| Extraction outcome          | Tickets |
+| --------------------------- | ------: |
+| Successful on first attempt |     118 |
+| Successful after retry      |      28 |
+| Manual review               |       4 |
+| Total processed             |     150 |
+
+The four manual-review tickets were T0018, T0059, T0104, and T0141. Processing completed successfully without stopping on individual extraction failures.
+
+### Task 4: ChromaDB RAG Policy Assistant
+
+**Chunking and indexing**
+
+- Loaded the five policy documents and split them into chunks using a chunk size of 400 characters and an overlap of 60 characters.
+- Generated 13 chunks in total.
+- Used ChromaDB's built-in default embedding function (`all-MiniLM-L6-v2`) and cosine distance for semantic retrieval. No separate `sentence-transformers` installation was required.
+
+**Retrieval evaluation**
+
+- Evaluated retrieval against 12 answerable policy questions and 4 unanswerable questions.
+- Semantic retrieval found the expected policy fact in the top 3 results for all 12 answerable questions (12/12).
+- Top-1 semantic retrieval also achieved 12/12.
+- The keyword baseline achieved 9/12 top-1 hits, so semantic retrieval performed better on this evaluation set.
+- Answerable-question top-1 similarity ranged from 0.334 to 0.6366. Unanswerable-question top-1 similarity ranged from -0.0466 to 0.3037.
+- Selected a similarity threshold of 0.31885, the midpoint between the lowest answerable similarity and highest unanswerable similarity.
+
+**Grounding evaluation**
+
+- All 12 answerable questions returned the expected policy facts.
+- All 4 unanswerable questions returned the fallback response: "I don't have enough information to answer that."
+- The ungrounded comparison returned fabricated answers for all 16 questions, demonstrating why policy context and a retrieval threshold are important.
+
+**Chunk-size comparison**
+
+| Chunk size | Overlap | Total chunks | Expected facts found in top 3 |
+| ---------: | ------: | -----------: | ----------------------------: |
+|        400 |      60 |           13 |                         12/12 |
+|        200 |      30 |           25 |                         11/12 |
+
+The smaller chunks produced more chunks but missed one expected fact: what happens when automatic payment fails. The 400/60 configuration was retained because it preserved more policy context and achieved complete top-3 retrieval coverage on this evaluation set.
+
+**Outputs**
+
+- `outputs/policy_chunks.json`
+- `outputs/policy_retrieval_eval.csv`
+- `outputs/rag_eval.csv`
+
+**Limitations**
+
+- The evaluation uses a small set of 16 questions and five supplied policy documents.
+- The selected similarity threshold has a narrow margin between the closest answerable and unanswerable examples.
+- Retrieval and answer quality may differ on questions outside this evaluation set.

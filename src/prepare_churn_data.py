@@ -9,6 +9,7 @@ from sklearn.metrics import accuracy_score, f1_score
 from sklearn.model_selection import train_test_split
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
+from features import build_recharge_features
 
 
 # ---------------------------------------------------------
@@ -75,55 +76,9 @@ assert TARGET in subscribers.columns
 # 2. Build six-month recharge features
 # ---------------------------------------------------------
 
-recharges["recharge_date"] = pd.to_datetime(
-    recharges["recharge_date"],
-    errors="coerce"
-)
-
-recharges["amount_inr"] = pd.to_numeric(
-    recharges["amount_inr"],
-    errors="coerce"
-)
-
-window = recharges[
-    (recharges["recharge_date"] >= START_DATE)
-    & (recharges["recharge_date"] <= CUTOFF_DATE)
-].copy()
-
-window["status"] = window["status"].astype("string").str.strip().str.lower()
-
-successful = window[window["status"] == "success"]
-failed = window[window["status"] == "failed"]
-
-success_counts = (
-    successful.groupby("subscriber_id")
-    .size()
-    .rename("n_success_6m")
-)
-
-failed_counts = (
-    failed.groupby("subscriber_id")
-    .size()
-    .rename("n_failed_6m")
-)
-
-last_success = (
-    successful.groupby("subscriber_id")["recharge_date"]
-    .max()
-    .rename("last_success_date")
-)
-
-recharge_features = pd.concat(
-    [success_counts, failed_counts, last_success],
-    axis=1
-).reset_index()
-
-recharge_features["recency_days"] = (
-    CUTOFF_DATE - recharge_features["last_success_date"]
-).dt.days
-
-recharge_features = recharge_features.drop(
-    columns=["last_success_date"]
+recharge_features = build_recharge_features(
+    recharges,
+    cutoff_date=CUTOFF_DATE
 )
 
 modeling = subscribers.merge(
@@ -154,7 +109,6 @@ print("Expected missing recency_days: 76")
 
 assert len(modeling) == 2400
 assert modeling["recency_days"].isna().sum() == 76
-
 
 # ---------------------------------------------------------
 # 3. Prepare target and feature columns
