@@ -290,8 +290,13 @@ def action_matches(recommended_action, risk_band, tenure_months, failed_recharge
         )
 
     if tenure_months >= 12:
-        return (
+        has_discount = (
             "15%" in action
+            or "15 percent" in action
+        )
+
+        return (
+            has_discount
             and "loyalty discount" in action
             and "recharge" in action
         )
@@ -494,10 +499,6 @@ def build_brief(subscriber_id):
             temperature=0.0,
             max_tokens=300,
         )
-
-        print("\n--- RAW LLM RESPONSE ---")
-        print(response_text)
-        print("--- END RAW RESPONSE ---\n")
 
         try:
             brief = parse_and_check_response(

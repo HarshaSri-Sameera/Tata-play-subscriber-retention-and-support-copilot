@@ -1,142 +1,240 @@
 # Overview
 
+The **Tata Play Subscriber Retention & Support Copilot** is an end-to-end data analytics, machine learning and LLM-powered project designed to analyse subscriber behaviour, predict churn, identify valuable customer segments, and support customer retention through policy-grounded recommendations.
+
+The project combines SQL-based data analysis, machine learning models, customer segmentation, recharge prediction, semantic policy retrieval and structured LLM responses into a single workflow.
+
+### Objectives
+
+- Analyse subscriber, plan and recharge data to identify business trends.
+- Clean and prepare datasets for reliable analysis and modelling.
+- Predict subscriber churn and identify customers who may require retention intervention.
+- Segment subscribers based on tenure, viewing behaviour and recharge patterns.
+- Predict monthly recharge amounts and analyse the factors influencing subscriber spending.
+- Classify customer support tickets and extract structured information.
+- Build a Retrieval-Augmented Generation (RAG) system to answer questions using Tata Play policy documents.
+- Generate validated, policy-grounded retention briefs for high-priority subscribers.
+
+### Project Workflow
+
+The project is organised into four major parts:
+
+**Part A – Data Engineering and SQL Analytics**
+
+- Data auditing and cleaning.
+- SQLite database creation.
+- SQL queries for revenue analysis, subscriber activity, ranking and recharge history.
+
+**Part B – Churn Prediction**
+
+- Churn target analysis and feature engineering.
+- Data preprocessing and leakage analysis.
+- Baseline model evaluation and hyperparameter tuning.
+- Cost-sensitive threshold selection.
+- Model interpretation, saving and test-set scoring.
+
+**Part C – Customer Segmentation and Spend Prediction**
+
+- K-means clustering and segment profiling.
+- Subscriber assignment to customer segments.
+- Correlation analysis.
+- Linear Regression, Ridge and Lasso model comparison.
+- Feature importance and coefficient stability analysis.
+- Retention priority ranking based on churn probability and predicted recharge value.
+
+**Part D – LLM-Powered Support and Retention Copilot**
+
+- Reliable LLM client with retry handling.
+- Zero-shot and few-shot ticket classification.
+- Structured ticket extraction using Pydantic.
+- Policy document chunking and ChromaDB semantic retrieval.
+- Grounded policy question answering.
+- Automated retention brief generation with structured validation.
+
+### Technology Stack
+
+| Area                  | Technologies                                            |
+| --------------------- | ------------------------------------------------------- |
+| Programming           | Python, SQL                                             |
+| Data Analysis         | Pandas, NumPy                                           |
+| Database              | SQLite                                                  |
+| Machine Learning      | Scikit-learn                                            |
+| Model Persistence     | Joblib                                                  |
+| LLM Integration       | LangChain, OpenRouter-compatible API, supplied mock LLM |
+| Structured Validation | Pydantic                                                |
+| Vector Database       | ChromaDB                                                |
+| Embeddings            | ChromaDB built-in ONNX embedding function               |
+| Data Storage          | CSV, JSON, JSONL                                        |
+
+### Key Deliverables
+
+- Cleaned subscriber and recharge datasets.
+- SQLite database and SQL analysis results.
+- Trained churn prediction pipeline.
+- Subscriber segmentation model and profiles.
+- Recharge prediction models and evaluation metrics.
+- Retention priority list.
+- Ticket classification and structured extraction outputs.
+- ChromaDB policy retrieval and RAG evaluation results.
+- Validated retention briefs for 15 priority subscribers.
+
+The final goal is to demonstrate how data engineering, predictive analytics and LLM-based systems can work together to support subscriber retention and customer service operations.
+
+---
+
 # Reproduce
 
 Follow these commands in order from the repository root. The commands below use Windows CMD.
 
-## 1. Create virtual environment after cloning the repo
+### 1. Create virtual environment after cloning the repo
 
 `py -m venv .venv`
 
-## 2. Activate virtual environment (Windows CMD)
+### 2. Activate virtual environment (Windows CMD)
 
 `.\.venv\Scripts\activate.bat`
 
-## 3. Upgrade pip
+### 3. Upgrade pip
 
 `python -m pip install --upgrade pip`
 
-## 4. Install dependencies
+### 4. Install dependencies
 
 `python -m pip install -r requirements.txt`
 
-## 5. Generate synthetic data
+### 5. Generate synthetic data
 
 `python generate_data.py`
 
-## 6. Audit raw datasets
+### 6. Audit raw datasets
 
 `python src/audit_data.py`
 
-## 7. Clean subscriber datasets
+### 7. Clean subscriber datasets
 
 `python src/clean_subscribers.py`
 
-## 8. Clean recharge datasets
+### 8. Clean recharge datasets
 
 `python src/clean_recharges.py`
 
-## 9. Run the SQLite database script
+### 9. Run the SQLite database script
 
 `python src/create_database.py`
 
-## 10. Run the SQL queries
+### 10. Run the SQL queries
 
 `python src/run_sql_queries.py`
 
-## 11. Prepare the churn modelling dataset and splits
+### 11. Prepare the churn modelling dataset and splits
 
 `python src/prepare_churn_data.py`
 
-## 12. Create and inspect the preprocessing pipeline
+### 12. Create and inspect the preprocessing pipeline
 
 `python src/preprocess_churn.py`
 
-## 13. Evaluate baseline models and decision tree depths
+### 13. Evaluate baseline models and decision tree depths
 
 `python src/evaluate_baselines.py`
 
-## 14. Train and save the best tuned pipelines
+### 14. Train and save the best tuned pipelines
 
 `python src/tune_churn_models.py`
 
-## 15. Select thresholds using validation cost and evaluate on test
+### 15. Select thresholds using validation cost and evaluate on test
 
 `python src/evaluate_churn_cost.py`
 
-## 16. Explain, save and score the selected churn model
+### 16. Explain, save and score the selected churn model
 
 `python src/explain_save_score.py`
 
-## 17. Evaluate K-means clustering
+### 17. Evaluate K-means clustering
 
 `python src/evaluate_segments.py`
 
-## 18. Profile customer segments and assign new subscribers
+### 18. Profile customer segments and assign new subscribers
 
 `python src/profile_segments.py`
 
-## 19. Analyze feature correlations for multicollinearity
+### 19. Analyze feature correlations for multicollinearity
 
 `python src/analyze_feature_correlations.py`
 
-## 20: Train and evaluate recharge prediction models
+### 20: Train and evaluate recharge prediction models
 
 `python src/train_spend_models.py`
 
-## 21. Analyze Lasso coefficients for feature selection
+### 21. Analyze Lasso coefficients for feature selection
 
 `python src/analyze_lasso_coefficients.py`
 
-## 22. Compare coefficient stability
+### 22. Compare coefficient stability
 
 `python src/analyze_coefficient_stability.py`
 
-## 23. Generate retention priorities and revenue at risk
+### 23. Generate retention priorities and revenue at risk
 
 `python src/build_retention_priority.py`
 
-## 24. Run the client behaviour demonstrations from the repository root
+### 24. Run the client behaviour demonstrations from the repository root
 
 `python src/test_llm_client.py`
 
-## 25. Run the ticket classification pipeline:
+### 25. Run the ticket classification pipeline:
 
 `python src/classify_tickets.py`
 
-## 26. Verify the saved classification results: The classification output is saved to outputs/ticket_classification.csv.
+### 26. Verify the saved classification results: The classification output is saved to outputs/ticket_classification.csv.
 
 ```
 python -c "import pandas as pd; d=pd.read_csv('outputs/ticket_classification.csv'); print(d.shape); print(d.head())"
 ```
 
-## 27. Testing structured ticket records with Pydantic validation and retries
+### 27. Testing structured ticket records with Pydantic validation and retries
 
 `python src/test_ticket_schema.py`
 
-## 28. Extract structured ticket records with Pydantic validation and retries
+### 28. Extract structured ticket records with Pydantic validation and retries
 
 `python src/extract_tickets.py`
 
-## 29. Evaluate policy retrieval and RAG performance
+### 29. Evaluate policy retrieval and RAG performance
 
 `python src/chunk_policies.py`
 
-## 30. Build the policy index and evaluate retrieval and RAG performance
+### 30. Build the policy index and evaluate retrieval and RAG performance
 
 `python src/build_policy_index.py`
 
-## 31. Evaluate policy retrieval and RAG performance
+### 31. Evaluate policy retrieval and RAG performance
 
 `python src/evaluate_policy_retrieval.py`
 
-## 32. Evaluate policy retrieval and RAG performance
+### 32. Evaluate policy retrieval and RAG performance
 
 `python src/evaluate_policy_rag.py`
 
-## 33. Evaluate chunk sizes for policy retrieval and RAG performance
+### 33. Evaluate chunk sizes for policy retrieval and RAG performance
 
 `python src/evaluate_chunk_sizes.py`
+
+### 34. Test shared features for Copilot
+
+`python src/test_shared_features.py`
+
+### 35. Run the Copilot pipeline
+
+`python src/prepare_copilot_data.py`
+
+### 36. Run the Copilot scoring and evaluation
+
+`python src/verify_copilot_scores.py`
+
+### 37. Run the Copilot pipeline end-to-end
+
+`python src/copilot.py`
 
 ---
 
@@ -939,7 +1037,7 @@ The subscriber's features were standardized using the fitted `StandardScaler`. E
 
 The nearest-centroid calculation was verified against `kmeans.predict()`. Both methods returned Cluster 3, confirming that the new subscriber was assigned consistently.
 
-#### Output Artifacts
+#### Output
 
 - `outputs/segments.csv` – Subscriber-level segment assignments for all 2,400 subscribers.
 - `outputs/segment_profiles.csv` – Cluster-level statistics and business labels.
@@ -1306,3 +1404,70 @@ The smaller chunks produced more chunks but missed one expected fact: what happe
 - The evaluation uses a small set of 16 questions and five supplied policy documents.
 - The selected similarity threshold has a narrow margin between the closest answerable and unanswerable examples.
 - Retrieval and answer quality may differ on questions outside this evaluation set.
+
+### Task 5: Retention Copilot
+
+Implemented `src/copilot.py` to generate policy-grounded retention briefs for the 15 subscribers in `outputs/retention_priority.csv`.
+
+**Implementation:**
+
+- Retrieved subscriber attributes and tenure from SQLite.
+- Reused the shared Part B recharge feature function.
+- Verified failed-recharge counts against the SQL calculation.
+- Recalculated churn probabilities using the saved model and checked them against `outputs/test_scores.csv`, matching to four decimal places.
+- Assigned risk bands using the required thresholds: High >= 0.40, Medium >= 0.20, Low < 0.20.
+- Retrieved the top three policy chunks from the ChromaDB policy index.
+- Generated JSON responses using the `RETENTION BRIEF` system prompt.
+- Validated responses with the Pydantic `RetentionBrief` model and checked subscriber ID, risk band, recommended action and policy source.
+- Saved one JSON object per subscriber in `outputs/retention_briefs.jsonl`.
+
+**Actual results:**
+
+| Metric                      | Result |
+| --------------------------- | -----: |
+| Total subscribers processed |     15 |
+| Valid briefs                |     15 |
+| Manual reviews              |      0 |
+| High risk                   |     14 |
+| Medium risk                 |      1 |
+| Low risk                    |      0 |
+
+**Recommended action distribution:**
+
+| Recommended action                            | Count |
+| --------------------------------------------- | ----: |
+| Auto-renew setup call + 7-day grace extension |     4 |
+| 15% loyalty discount on next three recharges  |     4 |
+| Free add-on pack for 2 months                 |     6 |
+| No retention offer                            |     1 |
+
+All 15 briefs passed validation on the first attempt and referenced `retention_offers_policy.txt`.
+
+**Reference comparison:** The assignment reference reports 13 High-risk and 2 Medium-risk subscribers. This implementation produced 14 High-risk and 1 Medium-risk subscriber. The actual counts were retained because risk bands were calculated from the saved model probabilities using the specified thresholds.
+
+# Limitations and Next Steps
+
+### Limitations
+
+1. The subscriber and recharge data are synthetic and may not represent real customer behaviour.
+2. Churn probabilities depend on the trained model and the available historical features.
+3. The mock LLM does not represent the full variability of a production language model.
+4. Policy retrieval depends on a small set of supplied policy documents.
+5. The retention priority list contains only the 15 highest-priority test subscribers, not the entire subscriber population.
+
+### Next Steps
+
+1. Real-time data integration: Connect the pipeline to live subscriber, recharge and support systems to keep customer information up to date.
+2. Model monitoring and retraining: Monitor churn prediction performance, feature drift and changes in subscriber behaviour. Retrain models periodically using newer data.
+3. Expanded customer segmentation: Explore additional behavioural and engagement features to identify more detailed subscriber groups.
+4. Production LLM integration: Replace the mock LLM with a production language model through a securely managed API integration.
+5. Improved RAG pipeline: Expand the policy knowledge base, evaluate alternative chunking strategies, improve retrieval quality and introduce policy version management.
+6. Human-in-the-loop review: Allow customer support and retention teams to review, approve or modify recommendations before they are communicated to subscribers.
+7. Dashboard and API development: Build a dashboard or API layer to display churn risk, subscriber segments, predicted recharge value, support ticket insights and retention recommendations.
+8. Automated retention workflows: Integrate approved retention recommendations with customer communication systems and track their impact on subscriber retention.
+
+# Conclusion
+
+This project demonstrates an integrated approach to subscriber analytics and retention using data engineering, machine learning and LLM-based retrieval systems.
+
+It establishes a foundation that can be extended into a production-oriented customer intelligence platform, with improved data integration, model monitoring, policy management and human oversight.
